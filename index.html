@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>家計管理</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+
+<body>
+    <header>
+        <h1>家計管理</h1>
+        <div class="tabs">
+            <button class="tab-btn active" data-target="tab-settings">経費</button>
+            <button class="tab-btn" data-target="tab-monthly">月次入力</button>
+            <button class="tab-btn" data-target="tab-results">計算結果</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Tab 1: 固定費設定 -->
+        <section id="tab-settings" class="tab-content active">
+            <div class="card">
+                <h2>基本となる年間固定経費</h2>
+                <p class="desc">一回入力すると自動的に12分割され、月額に反映されます。</p>
+                <form id="settings-form">
+                    <!-- JS for rendering inputs -->
+                </form>
+                <button type="button" id="save-settings" class="btn-primary">保存する</button>
+            </div>
+        </section>
+
+        <!-- Tab 2: 月次入力 -->
+        <section id="tab-monthly" class="tab-content">
+            <div class="card header-card">
+                <div class="month-selector">
+                    <button id="prev-month" class="icon-btn">◀</button>
+                    <h2 id="current-month-display">2月分<br><span>(2/16〜3/15)</span></h2>
+                    <button id="next-month" class="icon-btn">▶</button>
+                </div>
+            </div>
+
+            <div class="card income-card">
+                <h3>収入 (都度入力)</h3>
+                <div id="income-inputs">
+                    <!-- JS -->
+                </div>
+                <div class="total-display">
+                    <span>収入合計</span>
+                    <strong id="total-income-display">¥0</strong>
+                </div>
+            </div>
+
+            <div class="card variable-card">
+                <h3>変動経費・その他</h3>
+                <div id="variable-inputs">
+                    <!-- JS -->
+                </div>
+                <!-- 新規追加: 備考欄 -->
+                <div class="input-group" style="flex-direction: column; align-items: flex-start; border-bottom: none;">
+                    <label style="margin-bottom: 8px;">備考・メモ</label>
+                    <textarea id="monthly-memo" rows="3" placeholder="自由にメモを入力できます..."
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 0.95rem; resize: vertical;"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: 計算結果 -->
+        <section id="tab-results" class="tab-content">
+            <div class="card result-card">
+                <h2 id="result-month-title">--月分</h2>
+                <div class="result-row primary-result">
+                    <span>その月の使える金額 (残った金額)</span>
+                    <strong id="res-usable-amount">¥0</strong>
+                </div>
+                <div class="calc-formula">
+                    収入合計 - (経費1〜32の合計) - 生活費
+                </div>
+            </div>
+
+            <div class="card transfer-card">
+                <h3>振込金額</h3>
+                <ul class="transfer-list">
+                    <li>
+                        <div>生活費<br><small>UFJ大塚支店</small></div>
+                        <span id="trans-seikatsu" class="highlight-val">¥0</span>
+                    </li>
+                    <li>
+                        <div>中村固定資産税<br><small>UFJ狭山支店</small></div>
+                        <span id="trans-nakamura" class="highlight-val">¥0</span>
+                    </li>
+                    <li>
+                        <div>自宅固定資産税＋市県民税<br><small>武蔵野銀行 普通預金</small></div>
+                        <span id="trans-musashino" class="highlight-val">¥0</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card withdrawal-card">
+                <h3>引き落とし確認</h3>
+                <div class="withdrawal-detail">
+                    <div class="row" style="align-items: center;">
+                        <span>
+                            A: 指定引き落とし項目の合計
+                            <button id="toggle-wd-details" class="btn-small">詳細</button>
+                        </span>
+                        <span id="wd-target-sum">¥0</span>
+                    </div>
+
+                    <!-- 引き落とし詳細部分表示エリア -->
+                    <div id="wd-details-area" class="wd-details-area" style="display: none;">
+                        <div class="wd-detail-row"><span>事業税＋所得税</span><span id="det-tax">¥0</span></div>
+                        <div class="wd-detail-row"><span>アマゾンプライム積立</span><span id="det-amz">¥0</span></div>
+                        <div class="wd-detail-row"><span>Dカード積立</span><span id="det-dcard">¥0</span></div>
+                        <div class="wd-detail-row"><span>お祝い積立</span><span id="det-oiwai">¥0</span></div>
+                        <div class="wd-detail-row"><span>医療費</span><span id="det-iryo">¥0</span></div>
+                        <div class="wd-detail-row"><span>火災保険中村＋自宅積立</span><span id="det-kasai">¥0</span></div>
+                        <div class="wd-detail-row"><span>会計事務所積立</span><span id="det-kaikei">¥0</span></div>
+                        <div class="wd-detail-row"><span>霊園管理費積立</span><span id="det-reien">¥0</span></div>
+                        <div class="wd-detail-row"><span>犬保険</span><span id="det-dog">¥0</span></div>
+                    </div>
+
+                    <div class="row">
+                        <span>B: その月の使える金額</span>
+                        <span id="wd-usable-sum">¥0</span>
+                    </div>
+                    <div class="row total">
+                        <span>A + B の合計金額</span>
+                        <strong id="wd-total">¥0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新規追加: 実際の請求金額と差額 -->
+            <div class="card actual-card">
+                <h3>実際の請求金額との差額</h3>
+                <div class="desc" style="margin-bottom: 10px;">対象経費: その他, その他経費, 高速代, ネット通販, みもり, ガソリン代, Ｄカード固定費</div>
+                <div class="input-group">
+                    <label>実際の請求金額</label>
+                    <div class="input-wrapper">
+                        <span>¥</span>
+                        <input type="number" id="actual-billing-input" placeholder="請求額を入力">
+                    </div>
+                </div>
+                <div class="withdrawal-detail" style="margin-top: 15px;">
+                    <div class="row">
+                        <span>対象項目の経費合計</span>
+                        <span id="target-expenses-sum">¥0</span>
+                    </div>
+                    <div class="row total">
+                        <span>差額 (対象経費 - 請求金額)</span>
+                        <strong id="billing-difference">¥0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新規追加: 保存と履歴表示 -->
+            <div class="card history-card">
+                <h3>月別データの保存と履歴</h3>
+                <p class="desc">表示中（計算結果）の月を履歴に保存します。</p>
+                <button type="button" id="save-month-result" class="btn-primary"
+                    style="margin-bottom: 20px;">この月の結果を履歴に保存</button>
+
+                <div style="overflow-x: auto; margin-bottom: 15px;">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>月分</th>
+                                <th>収入合計</th>
+                                <th>残った金額</th>
+                                <th>引落合計+残(A+B)</th>
+                                <th>請求差額</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody">
+                            <!-- JS Generated -->
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" id="download-csv" class="btn-secondary">CSVで保存 (ダウンロード)</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
